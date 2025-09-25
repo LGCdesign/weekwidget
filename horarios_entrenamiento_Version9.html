@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Times</title>
+    <style>
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .training-container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+            background-color: white;
+            /* Muchísimo espacio a los costados */
+            padding: 30px 110px;
+            border-radius: 24px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.13);
+            overflow-x: auto;
+            /* Borde grueso blanco */
+            border: 12px solid #fff;
+        }
+
+        .training-container h2 {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: #333;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .schedule-table {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: 50px 100px;
+            gap: 24px; /* aún más separación entre bloques */
+            width: 100%;
+            max-width: 600px; /* nunca se pega a los bordes */
+            margin: 0 auto;
+        }
+
+        .day-header, .time-slot {
+            font-family: Helvetica, Arial, sans-serif;
+            padding: 12px 2px;
+            border-radius: 12px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .day-header {
+            background-color: #e0e0e0;
+            color: #555;
+            font-size: 1.08em;
+        }
+
+        .time-slot {
+            background-color: #f0f0f0;
+            color: #333;
+            font-size: 1.04em;
+            line-height: 1.1;
+        }
+
+        .time-slot.closed {
+            background-color: #ffcccc;
+            color: #cc0000;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .day-header.today-highlight { 
+            background-color: #000;
+            color: #fff;
+        }
+
+        .time-slot.today-highlight { 
+            background-color: #333;
+            color: #fff;
+        }
+
+        @media (max-width: 1300px) {
+            .training-container {
+                padding-left: 40px;
+                padding-right: 40px;
+            }
+        }
+        @media (max-width: 900px) {
+            .training-container {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+            .schedule-table {
+                max-width: none;
+            }
+        }
+        @media (max-width: 700px) {
+            .training-container {
+                padding: 8px 2px;
+            }
+            .training-container h2 {
+                font-size: 1.3em;
+            }
+            .schedule-table {
+                min-width: 490px;
+                grid-template-rows: 34px 60px;
+                gap: 7px;
+            }
+            .day-header, .time-slot {
+                font-size: 0.8em;
+                padding: 5px 1px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="training-container">
+        <h2>Training Times</h2>
+        <div class="schedule-table" id="scheduleTable"></div>
+    </div>
+
+    <script>
+        // Days in order Monday to Sunday
+        const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        const schedules = {
+            "Monday": "6:00 AM - 8:00 PM",
+            "Tuesday": "6:00 AM - 8:00 PM",
+            "Wednesday": "6:00 AM - 8:00 PM",
+            "Thursday": "6:00 AM - 8:00 PM",
+            "Friday": "6:00 AM - 8:00 PM",
+            "Saturday": "8:00 AM - 5:00 PM",
+            "Sunday": "Closed"
+        };
+
+        // Get today's index (0=Monday, ..., 6=Sunday)
+        let todayIndex = new Date().getDay();
+        todayIndex = (todayIndex + 6) % 7; // Monday=0, Sunday=6
+
+        const scheduleTable = document.getElementById('scheduleTable');
+
+        // Generate day headers
+        daysOfWeek.forEach((day, idx) => {
+            const header = document.createElement('div');
+            header.classList.add('day-header');
+            header.textContent = (idx === todayIndex) ? "Today" : day;
+            if (idx === todayIndex) header.classList.add('today-highlight');
+            scheduleTable.appendChild(header);
+        });
+
+        // Generate time slots with hyphen as a middle line
+        daysOfWeek.forEach((day, idx) => {
+            const timeSlot = document.createElement('div');
+            timeSlot.classList.add('time-slot');
+            let scheduleText = schedules[day];
+
+            if (scheduleText !== "Closed") {
+                // Split hours and format into three lines with a hyphen centered
+                const [start, end] = scheduleText.split(" - ");
+                timeSlot.innerHTML = `<span>${start}</span><span style="font-weight:normal; font-size:1.2em;">-</span><span>${end}</span>`;
+            } else {
+                timeSlot.textContent = "Closed";
+                timeSlot.classList.add('closed');
+            }
+            if (idx === todayIndex) timeSlot.classList.add('today-highlight');
+            scheduleTable.appendChild(timeSlot);
+        });
+    </script>
+
+</body>
+</html>
